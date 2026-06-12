@@ -34,7 +34,7 @@ except ImportError:
 THEMES_DIR = Path(__file__).resolve().parent.parent / "md2html" / "themes"
 GENERATED_MARKER = "/* md2html:generated"
 
-MD_EXTENSIONS = ["tables", "fenced_code", "toc", "sane_lists", "attr_list"]
+MD_EXTENSIONS = ["tables", "fenced_code", "toc", "sane_lists", "attr_list", "nl2br"]
 MD_EXT_CONFIGS = {"toc": {"permalink": "#"}}
 
 TEMPLATE = """<!DOCTYPE html>
