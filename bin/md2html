@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""md2html — 어느 레포에서든 docs/*.md 를 테마 입힌 HTML 로 변환.
+
+source of truth 는 항상 .md (git 에는 md 만, html 은 gitignore 권장).
+.md 간 상대 링크는 .html 로 자동 변환되어 브라우저에서 그대로 탐색 가능.
+
+사용법:
+    md2html                       # ./docs 전체 변환 (기본 테마)
+    md2html path/to/docs          # 대상 디렉토리 지정
+    md2html --theme notion        # 테마 선택 (default | notion | linear | stripe)
+    md2html --list-themes         # 테마 목록
+
+테마:
+    선택한 테마는 <docs>/_design/style.css 로 생성된다.
+    이미 손으로 만든 style.css 가 있으면(생성 마커 없음) 건드리지 않는다 —
+    레포 전용 커스텀 디자인을 쓰고 싶으면 그 파일을 직접 수정하면 된다.
+    테마 토큰 출처: https://github.com/VoltAgent/awesome-design-md
+
+의존성: python3 + python-markdown (pip install markdown)
+"""
+import argparse
+import html
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+try:
+    import markdown
+except ImportError:
+    sys.exit("python-markdown 이 필요합니다: pip3 install markdown")
+
+# bin/md2html 기준으로 repo 안의 테마 디렉토리를 찾는다 (symlink 따라감)
+THEMES_DIR = Path(__file__).resolve().parent.parent / "md2html" / "themes"
+GENERATED_MARKER = "/* md2html:generated"
+
+MD_EXTENSIONS = ["tables", "fenced_code", "toc", "sane_lists", "attr_list"]
+MD_EXT_CONFIGS = {"toc": {"permalink": "#"}}
+
+TEMPLATE = """<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="stylesheet" href="{css}">
+</head>
+<body>
+<nav class="doc-header">{breadcrumb}</nav>
+<main>
+{body}
+</main>
+<footer class="doc-footer">
+generated from <code>{source}</code> · {timestamp} · <code>md2html</code>
+</footer>
+</body>
+</html>
+"""
+
+MD_LINK_RE = re.compile(r'(href=")([^"#:]+)\.md(["#])')
+TASK_RE = re.compile(r"<li>\s*\[( |x|X)\]\s*")
+
+
+def list_themes() -> list[str]:
+    return sorted(p.stem for p in THEMES_DIR.glob("*.css") if not p.name.startswith("_"))
+
+
+def write_theme_css(docs: Path, theme: str) -> Path:
+    """<docs>/_design/style.css 생성. 사용자 커스텀 파일은 보존."""
+    out = docs / "_design" / "style.css"
+    if out.exists() and not out.read_text(encoding="utf-8").startswith(GENERATED_MARKER):
+        print(f"  theme: {out} 는 커스텀 파일 — 그대로 유지 (테마 미적용)")
+        return out
+    theme_file = THEMES_DIR / f"{theme}.css"
+    if not theme_file.exists():
+        sys.exit(f"알 수 없는 테마 '{theme}' — 사용 가능: {', '.join(list_themes())}")
+    base = (THEMES_DIR / "_base.css").read_text(encoding="utf-8")
+    tokens = theme_file.read_text(encoding="utf-8")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        f"{GENERATED_MARKER} theme={theme} — 직접 수정하려면 이 첫 줄을 지우세요 */\n"
+        + base + "\n" + tokens,
+        encoding="utf-8",
+    )
+    print(f"  theme: {theme} -> {out}")
+    return out
+
+
+def extract_title(md_text: str, fallback: str) -> str:
+    for line in md_text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return fallback
+
+
+def post_process(body: str) -> str:
+    body = MD_LINK_RE.sub(r"\g<1>\g<2>.html\g<3>", body)
+    body = TASK_RE.sub(
+        lambda m: '<li class="task-item"><input type="checkbox" disabled%s> '
+        % (" checked" if m.group(1).lower() == "x" else ""),
+        body,
+    )
+    return body
+
+
+def breadcrumb_for(md_path: Path, docs: Path) -> str:
+    rel = md_path.relative_to(docs)
+    depth = len(rel.parts) - 1
+    to_docs = "../" * depth or "./"
+    parts = [f'<a href="{to_docs}index.html">{html.escape(docs.name)}</a>']
+    for i, part in enumerate(rel.parts[:-1]):
+        up = "../" * (depth - 1 - i)
+        parts.append(f'<a href="{up}README.html">{html.escape(part)}</a>')
+    parts.append(f'<span class="current">{html.escape(rel.parts[-1])}</span>')
+    return ' <span class="sep">/</span> '.join(parts)
+
+
+def convert(md_path: Path, docs: Path) -> Path:
+    md_text = md_path.read_text(encoding="utf-8")
+    md = markdown.Markdown(extensions=MD_EXTENSIONS, extension_configs=MD_EXT_CONFIGS)
+    body = post_process(md.convert(md_text))
+
+    rel = md_path.relative_to(docs)
+    css = "../" * (len(rel.parts) - 1) + "_design/style.css"
+    out = md_path.with_suffix(".html")
+    out.write_text(
+        TEMPLATE.format(
+            title=html.escape(extract_title(md_text, md_path.stem)),
+            css=css,
+            breadcrumb=breadcrumb_for(md_path, docs),
+            body=body,
+            source=html.escape(str(rel)),
+            timestamp=datetime.now().strftime("%Y-%m-%d %H:%M"),
+        ),
+        encoding="utf-8",
+    )
+    return out
+
+
+def build_index(md_files: list[Path], docs: Path) -> Path:
+    by_dir: dict[Path, list[Path]] = {}
+    for f in sorted(md_files):
+        by_dir.setdefault(f.parent.relative_to(docs), []).append(f)
+
+    name = docs.name
+    sections = []
+    for d in sorted(by_dir, key=str):
+        label = f"{name}/" if str(d) == "." else f"{name}/{d}/"
+        items = []
+        for f in by_dir[d]:
+            href = f.relative_to(docs).with_suffix(".html")
+            title = extract_title(f.read_text(encoding="utf-8"), f.stem)
+            items.append(
+                f'<li><a href="{href}">{html.escape(f.name)}</a>'
+                f' <span style="color:var(--fg-muted)">— {html.escape(title)}</span></li>'
+            )
+        sections.append(f"<h2>{html.escape(label)}</h2>\n<ul>\n" + "\n".join(items) + "\n</ul>")
+
+    out = docs / "index.html"
+    out.write_text(
+        TEMPLATE.format(
+            title=f"{name} index",
+            css="_design/style.css",
+            breadcrumb=f'<span class="current">{html.escape(name)}</span>',
+            body=f"<h1>{html.escape(name)}</h1>\n" + "\n".join(sections),
+            source=f"{name}/**/*.md",
+            timestamp=datetime.now().strftime("%Y-%m-%d %H:%M"),
+        ),
+        encoding="utf-8",
+    )
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="md2html", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("target", nargs="?", default="docs",
+                    help="변환 대상 디렉토리 또는 단일 .md 파일 (기본: ./docs)")
+    ap.add_argument("--theme", default="default",
+                    help="디자인 테마 (기본: default)")
+    ap.add_argument("--list-themes", action="store_true", help="테마 목록 출력")
+    args = ap.parse_args()
+
+    if args.list_themes:
+        print("\n".join(list_themes()))
+        return
+
+    target = Path(args.target).resolve()
+    if target.is_file() and target.suffix == ".md":
+        docs, files = target.parent, [target]
+    elif target.is_dir():
+        docs = target
+        files = [p for p in docs.rglob("*.md") if "_design" not in p.parts]
+    else:
+        sys.exit(f"대상 없음: {target} — md2html <docs디렉토리> 로 지정하세요")
+
+    write_theme_css(docs, args.theme)
+
+    for md_path in files:
+        out = convert(md_path, docs)
+        print(f"  {md_path.relative_to(docs)} -> {out.relative_to(docs)}")
+
+    all_md = [p for p in docs.rglob("*.md") if "_design" not in p.parts]
+    index = build_index(all_md, docs)
+    print(f"\nopen: file://{index}")
+
+
+if __name__ == "__main__":
+    main()

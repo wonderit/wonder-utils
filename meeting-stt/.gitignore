@@ -1,0 +1,24 @@
+.env
+.processed.json
+
+# 오디오 원본 (용량 큼)
+voice-memos/*.m4a
+voice-memos/*.mp3
+voice-memos/*.wav
+voice-memos/*.ogg
+voice-memos/*.aac
+voice-memos/*.opus
+voice-memos/*.webm
+voice-memos/*.flac
+
+# 출력물
+output/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# macOS
+.DS_Store

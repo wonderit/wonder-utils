@@ -1,0 +1,13 @@
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# ── STT 백엔드 (둘 중 사용하는 것만 설치) ───────────────────────────
+# 로컬 Whisper (STT_BACKEND=local)
+faster-whisper>=1.1.0
+
+# Gemini API (STT_BACKEND=gemini)
+google-genai>=1.0.0
+
+# ── 회의록 생성 (선택) ────────────────────────────────────────────────
+# ANTHROPIC_API_KEY 있을 때만 동작. 없으면 설치 불필요.
+anthropic>=0.40.0

@@ -1,0 +1,46 @@
+/* ============================================================
+   theme: notion — 따뜻한 그레이 + 차콜 잉크, 문서 가독성 중심
+   토큰 출처: VoltAgent/awesome-design-md (design-md/notion)
+   ============================================================ */
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f5f4;          /* surface */
+  --fg: #37352f;               /* charcoal */
+  --fg-muted: #787671;         /* steel */
+  --border: #c8c4be;           /* hairline-strong */
+  --border-soft: #e5e3df;      /* hairline */
+  --accent: #0075de;           /* link-blue */
+  --accent-soft: #dcecfa;      /* card-tint-sky */
+  --code-bg: #f8f5e8;          /* card-tint-cream */
+  --mark-bg: #f9e79f;          /* card-tint-yellow-bold */
+  --shadow: 0 1px 3px rgba(55, 53, 47, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #191919;
+    --bg-soft: #202020;
+    --fg: #d3d3d1;
+    --fg-muted: #9b9b97;
+    --border: #4a4a47;
+    --border-soft: #2e2e2c;
+    --accent: #529cca;
+    --accent-soft: #1c3245;
+    --code-bg: #242421;
+    --mark-bg: #4d3800;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* notion 인용 스타일 — 차콜 굵은 좌측 바 */
+blockquote {
+  border-left: 3px solid var(--fg);
+  background: transparent;
+  border-radius: 0;
+  font-style: normal;
+}
+
+/* notion 헤딩 — 본문과 같은 잉크, 보더 없는 h2 */
+h2 { border-bottom: none; }
+h1 { letter-spacing: -0.5px; }

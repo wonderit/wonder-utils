@@ -1,0 +1,181 @@
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo",
+               "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;            /* 한글 어절 단위 줄바꿈 */
+  overflow-wrap: break-word;
+}
+
+/* ---------- 레이아웃 ---------- */
+.doc-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 24px;
+  font-size: 13px;
+  color: var(--fg-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.doc-header a { color: var(--fg-muted); text-decoration: none; }
+.doc-header a:hover { color: var(--accent); }
+.doc-header .sep { opacity: 0.5; }
+.doc-header .current { color: var(--fg); font-weight: 600; }
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 32px 96px;
+}
+
+.doc-footer {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 32px 48px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+/* ---------- 타이포그래피 ---------- */
+h1, h2, h3, h4 {
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 2em 0 0.6em;
+  scroll-margin-top: 64px;         /* sticky 헤더 아래로 앵커 보정 */
+}
+h1 {
+  font-size: 1.9em;
+  margin-top: 0.4em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--border-soft);
+}
+h2 {
+  font-size: 1.45em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border-soft);
+}
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; color: var(--fg-muted); }
+
+p { margin: 0.8em 0; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+strong { font-weight: 700; }
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 2.5em 0;
+}
+
+mark { background: var(--mark-bg); padding: 0 3px; border-radius: 3px; }
+
+/* 헤딩 앵커 링크 */
+.headerlink {
+  margin-left: 8px;
+  opacity: 0;
+  font-weight: 400;
+  transition: opacity 0.15s;
+}
+h1:hover .headerlink, h2:hover .headerlink,
+h3:hover .headerlink, h4:hover .headerlink { opacity: 0.6; }
+
+/* ---------- 리스트 ---------- */
+ul, ol { padding-left: 1.6em; margin: 0.8em 0; }
+li { margin: 0.3em 0; }
+li > ul, li > ol { margin: 0.2em 0; }
+
+/* 체크리스트 */
+li.task-item { list-style: none; margin-left: -1.4em; }
+li.task-item input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--accent);
+  transform: translateY(1px);
+}
+
+/* ---------- 코드 ---------- */
+code, pre {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+code {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 14px 18px;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+pre code { background: none; border: none; padding: 0; font-size: 1em; }
+
+/* ---------- 인용 (콜아웃) ---------- */
+blockquote {
+  margin: 1em 0;
+  padding: 10px 18px;
+  border-left: 4px solid var(--accent);
+  background: var(--bg-soft);
+  border-radius: 0 8px 8px 0;
+  color: var(--fg-muted);
+}
+blockquote p { margin: 0.4em 0; }
+blockquote strong { color: var(--fg); }
+
+/* ---------- 표 ---------- */
+table {
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  width: 100%;
+  font-size: 0.93em;
+  box-shadow: var(--shadow);
+  border-radius: 8px;
+  overflow: hidden;
+  display: block;                  /* 넓은 표 가로 스크롤 */
+  overflow-x: auto;
+  white-space: normal;
+}
+table thead { background: var(--bg-soft); }
+table th {
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+table th, table td {
+  border: 1px solid var(--border-soft);
+  padding: 8px 14px;
+  vertical-align: top;
+}
+table tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 35%, transparent); }
+
+/* ---------- 인쇄 ---------- */
+@media print {
+  .doc-header { display: none; }
+  main { padding: 0; max-width: none; }
+  body { font-size: 11pt; }
+  pre, blockquote, table { box-shadow: none; }
+}
+
+@media (max-width: 640px) {
+  main { padding: 24px 18px 64px; }
+  body { font-size: 15px; }
+}

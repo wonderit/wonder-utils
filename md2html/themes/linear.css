@@ -1,0 +1,29 @@
+/* ============================================================
+   theme: linear — 초저휘도 다크 + 라벤더 블루 단일 악센트
+   항상 다크 (라이트 모드 없음 — 그게 linear 아이덴티티)
+   토큰 출처: VoltAgent/awesome-design-md (design-md/linear.app)
+   ============================================================ */
+
+:root {
+  --bg: #010102;               /* canvas */
+  --bg-soft: #0f1011;          /* surface-1 */
+  --fg: #f7f8f8;               /* ink */
+  --fg-muted: #8a8f98;         /* ink-subtle */
+  --border: #34343a;           /* hairline-strong */
+  --border-soft: #23252a;      /* hairline */
+  --accent: #828fff;           /* primary-hover (다크 위 가독성) */
+  --accent-soft: #1a1c33;
+  --code-bg: #141516;          /* surface-2 */
+  --mark-bg: #3a3000;
+  --shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* linear 타이포 — 타이트한 네거티브 트래킹 */
+h1 { letter-spacing: -1px; }
+h2 { letter-spacing: -0.6px; }
+h3 { letter-spacing: -0.4px; }
+
+/* 차콜 패널 카드 느낌의 코드블록/표 */
+pre { border-color: var(--border-soft); }
+table thead { background: #141516; }
+blockquote { border-left-color: #5e6ad2; }
